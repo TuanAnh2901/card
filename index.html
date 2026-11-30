@@ -1,4 +1,4 @@
-<!DOCTYPE >
+<!DOCTYPE html>
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
@@ -19,11 +19,12 @@
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="language" content="English" />
 		<meta name="author" content="JustNull" />
-		<meta name="view-transition" content="same-origin" />
+		<meta name="theme-color" content="#0b0d10" />
+		<meta name="color-scheme" content="dark" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@300;400;500;600;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Onest:wght@400;500;600;700&display=swap"
 			rel="stylesheet" />
 		<link rel="icon" href="./public/mahiro_flex.ico" />
 		<link rel="stylesheet" href="./styles/style.css" />
@@ -33,163 +34,140 @@
 			crossorigin />
 		<title>JustNull</title>
 	</head>
-	<body oncontextmenu="return true;">
-		<div class="container">
-			<div class="profile-border box-color">
-				<div class="profile box-color">
-					<div class="banner">
-						<img
-							loading="lazy"
-							id="banner-image"
-							src="./public/banner.webp"
-							alt="" />
-					</div>
-					<div class="main-header">
-						<div class="image">
-							<div class="avatar">
+	<body>
+		<main class="page" id="main">
+			<article class="profile-card" aria-labelledby="display-name-heading">
+				<div class="banner" role="img" aria-label="Profile banner artwork">
+					<img
+						loading="lazy"
+						decoding="async"
+						id="banner-image"
+						src="./public/banner.webp"
+						alt=""
+						aria-hidden="true" />
+					<div class="banner-shade" aria-hidden="true"></div>
+					<div class="banner-aura" aria-hidden="true"></div>
+				</div>
+
+				<div class="identity">
+					<div class="image">
+						<div class="avatar" role="img" aria-label="Profile avatar with elemental aura">
+							<img
+								loading="lazy"
+								decoding="async"
+								class="avatar-image"
+								id="avatar-image"
+								alt=""
+								aria-hidden="true"
+								src="./public/av.webp"
+								width="128"
+								height="128" />
+							<img
+								loading="lazy"
+								decoding="async"
+								class="avatar-decoration"
+								src="./public/aqua.gif"
+								alt=""
+								aria-hidden="true"
+								width="178"
+								height="178" />
+							<div class="status box-color tooltip" aria-label="Online">
 								<img
-									loading="lazy"
-									class="box-color"
-									id="avatar-image"
+									id="status-image"
+									src="./public/status/online.svg"
 									alt=""
 									aria-hidden="true"
-									src="./public/av.webp" />
-								<img
-									loading="lazy"
-									class="avatar-decoration"
-									src="./public/aqua.gif"
-									alt="" />
-								<div class="status box-color tooltip" aria-label="Online">
-									<img
-										id="status-image"
-										src="./public/status/online.svg"
-										alt="" />
-								</div>
+									width="22"
+									height="22" />
 							</div>
-							<!-- </button> -->
-						</div>
-						<div class="badges box-color" id="badges">
-							<div class="badges-right">
-								<a class="tooltip" aria-label="HypeSquad Brilliance">
-									<img alt=" " src="./public/badges/hypesquad-brilliance.svg"
-								/></a>
-								<a class="tooltip" aria-label="Active Developer">
-									<img alt=" " src="./public/badges/active-developer.svg"
-								/></a>
-								<a class="tooltip" aria-label="Subscriber since April 30, 2025">
-									<img alt=" " src="./public/badges/nitro.svg"
-								/></a>
-								<a
-									class="tooltip"
-									aria-label="Originally known as JustNull#0001">
-									<img alt=" " src="./public/badges/legacy-username.svg"
-								/></a>
-								<a
-									class="tooltip"
-									aria-label="C#, the language this profile uses most">
-									<img alt=" " src="./public/badges/lang-csharp.svg"
-								/></a>
-								<a
-									class="tooltip"
-									aria-label="Python, the language this profile uses most">
-									<img alt=" " src="./public/badges/lang-python.svg"
-								/></a>
-								<a class="tooltip" aria-label="Based in Vietnam">
-									<img alt=" " src="./public/badges/country-vietnam.svg"
-								/></a>
-							</div>
-							<div class="badges-left"></div>
-							<!-- badges list-->
-							<!-- -->
 						</div>
 					</div>
-					<div class="card box-color">
-						<div class="header-section">
-							<div class="name-box">
-								<span class="display-name">JustNull</span>
-								<button
-									class="id username"
-									id="textToCopy"
-									aria-label="Click to copy!"
-									onclick="copyToClipboard()">kasugatowa</button>
-								<span class="pronouns">Vũ Tuấn Anh</span>
-							</div>
-							<div class="music-player">
-								<div class="music-cover" id="music-cover"></div>
-								<div class="music-info">
-									<div class="music-title" id="music-title">Loading...</div>
-									<div class="music-artist" id="music-artist">-</div>
-								</div>
-							<div class="music-controls">
-								<i id="music-prev" class="fas fa-backward"></i>
-								<i id="music-play" class="fas fa-play"></i>
-								<i id="music-next" class="fas fa-forward"></i>
-								<i id="music-repeat-one" class="fas fa-retweet" title="Repeat one"></i>
-								<i id="music-playlist-toggle" class="fas fa-list" title="Playlist"></i>
-							</div>
-								<div class="music-progress">
-									<div class="music-progress-bar" id="music-progress-bar">
-										<div class="music-progress-fill" id="music-progress-fill"></div>
-									</div>
-									<div class="music-time">
-										<span id="music-current-time">0:00</span>
-										<span id="music-duration">0:00</span>
-									</div>
-								</div>
-								<div class="music-volume">
-									<i class="fas fa-volume-down"></i>
-									<input type="range" id="music-volume-slider" min="0" max="1" step="0.1" value="0.5">
-									<i class="fas fa-volume-up"></i>
-								</div>
-							</div>
+					<div class="badges box-color" id="badges" aria-label="Profile badges">
+						<div class="badges-right">
+							<span class="tooltip" tabindex="0" role="img" aria-label="HypeSquad Brilliance">
+								<img alt="" aria-hidden="true" src="./public/badges/hypesquad-brilliance.svg" width="22" height="22"
+							/></span>
+							<span class="tooltip" tabindex="0" role="img" aria-label="Active Developer">
+								<img alt="" aria-hidden="true" src="./public/badges/active-developer.svg" width="22" height="22"
+							/></span>
+							<span class="tooltip" tabindex="0" role="img" aria-label="Subscriber since April 30, 2025">
+								<img alt="" aria-hidden="true" src="./public/badges/nitro.svg" width="22" height="22"
+							/></span>
+							<span
+								class="tooltip"
+								tabindex="0"
+								role="img"
+								aria-label="Originally known as JustNull#0001">
+								<img alt="" aria-hidden="true" src="./public/badges/legacy-username.svg" width="22" height="22"
+							/></span>
 						</div>
-						</div>
-						<div class="body">
-							<div class="content">
-								<div class="about-section">
-									<div class="title-body">ABOUT ME</div>
-									<!-- text -->
-									<span class="about-me"
-										>I'm Vũ Tuấn Anh aka JustNull from
-										<div class="flag">
-											<img
-												src="./public/icons/flag-for-flag-vietnam-svgrepo-com.svg"
-												alt="Vietnamese flag" />
-										</div>
-										a Hikikomori plus NEET, and I enjoy playing video games 🎮,
-										watching anime, reading manga 🗾, sometimes coding some shjt 🤡, and modding games. Mostly
-										C# and Python. I'm quite shy (outside)👉👈, so it would
-										be really nice if you're the one who takes the initiative to
-										be friends with me (*/ω＼*).</span
-									>
-									<!-- -->
-								</div>
-								<div class="title-body">ROLES</div>
-								<div class="roles-body">
-									<!-- roles list -->
-									<div class="rol rosepink">
-										<i class="fas fa-circle"></i>
-										<span>FapHero</span>
-									</div>
-									<div class="rol softpink">
-										<i class="fas fa-circle"></i>
-										<span>Weeb Developer</span>
-									</div>
-									<div class="rol green">
-										<i class="fas fa-circle"></i>
-										<span>Gamer</span>
-									</div>
-									<div class="rol blue">
-										<i class="fas fa-circle"></i>
-										<span>Blooms🌸</span>
-									</div>
-									<!-- -->
-								</div>
-								<div class="divider social-divider"></div>
-								<div class="title-body">CONNECTIONS</div>
+					</div>
+				</div>
 
+				<section class="card box-color">
+					<header class="name-area">
+						<div class="name-box">
+							<h1 class="display-name" id="display-name-heading">JustNull</h1>
+							<button
+								class="id username"
+								id="textToCopy"
+								type="button"
+								aria-label="Click to copy!">kasugatowa</button>
+							<p class="pronouns">Kasuga Towa | Tuấn Anh</p>
+						</div>
+						<div class="custom-status">
+							<img id="custom-status-emoji" alt="" aria-hidden="true" width="20" height="20" />
+							<span class="custom-status-text"></span>
+						</div>
+					</header>
+
+					<div class="body">
+						<div class="content">
+							<section class="about-section" aria-labelledby="about-heading">
+								<h2 class="title-body" id="about-heading">ABOUT ME</h2>
+								<p class="about-me"
+									>I'm JustNull aka Tuấn Anh from
+									<span class="flag">
+										<img
+											src="./public/icons/flag-for-flag-vietnam-svgrepo-com.svg"
+											alt="Vietnam flag"
+											width="22"
+											height="16" />
+									</span>
+									a Hikikomori plus NEET, and I enjoy playing video games 🎮,
+									watching anime, reading manga 🗾, sometimes coding some shjt 🤡, and modding games. I'm quite shy (outside)👉👈, so it would
+									be really nice if you're the one who takes the initiative to
+									be friends with me (*/ω＼*).</p
+								>
+							</section>
+
+							<section class="roles-section" aria-labelledby="roles-heading">
+								<h2 class="title-body" id="roles-heading">ROLES</h2>
+								<div class="roles-body">
+									<span class="rol rosepink">
+										<i class="fas fa-circle" aria-hidden="true"></i>
+										<span>FapHero</span>
+									</span>
+									<span class="rol softpink">
+										<i class="fas fa-circle" aria-hidden="true"></i>
+										<span>Weeb Developer</span>
+									</span>
+									<span class="rol green">
+										<i class="fas fa-circle" aria-hidden="true"></i>
+										<span>Gamer</span>
+									</span>
+									<span class="rol blue">
+										<i class="fas fa-circle" aria-hidden="true"></i>
+										<span>Blooms🌸</span>
+									</span>
+								</div>
+							</section>
+
+							<hr class="divider social-divider" aria-hidden="true" />
+
+							<section class="connections-section" aria-labelledby="connections-heading">
+								<h2 class="title-body" id="connections-heading">CONNECTIONS</h2>
 								<div class="socials">
-									<!-- social list -->
 									<div class="column">
 										<a
 											class="platform"
@@ -198,20 +176,21 @@
 											target="_blank">
 											<img
 												class="platform-icon"
-												alt=" "
+												alt=""
 												aria-hidden="true"
-												src="./public/platforms/steam.svg" />
-											<div class="text-base platform-username">
+												src="./public/platforms/steam.svg"
+												width="22"
+												height="22" />
+											<span class="text-base platform-username">
 												TunaInTheVoid
-											</div>
-											<div>
-												<img
-													alt=" "
-													id="link"
-													aria-hidden="true"
-													src="./public/icons/link.svg"
-													class="connect" />
-											</div>
+											</span>
+											<img
+												alt=""
+												aria-hidden="true"
+												src="./public/icons/link.svg"
+												class="connect"
+												width="14"
+												height="14" />
 										</a>
 										<a
 											class="platform"
@@ -220,18 +199,19 @@
 											target="_blank">
 											<img
 												class="platform-icon"
-												alt=" "
+												alt=""
 												aria-hidden="true"
-												src="./public/platforms/tiktok.svg" />
-											<div class="text-base platform-username">Kasuga Towa</div>
-											<div>
-												<img
-													alt=" "
-													id="link"
-													aria-hidden="true"
-													src="./public/icons/link.svg"
-													class="connect" />
-											</div>
+												src="./public/platforms/tiktok.svg"
+												width="22"
+												height="22" />
+											<span class="text-base platform-username">Kasuga Towa</span>
+											<img
+												alt=""
+												aria-hidden="true"
+												src="./public/icons/link.svg"
+												class="connect"
+												width="14"
+												height="14" />
 										</a>
 									</div>
 									<div class="column">
@@ -242,59 +222,80 @@
 											target="_blank">
 											<img
 												class="platform-icon"
-												alt=" "
+												alt=""
 												aria-hidden="true"
-												src="./public/platforms/github.svg" />
-											<div class="text-base platform-username">
+												src="./public/platforms/github.svg"
+												width="22"
+												height="22" />
+											<span class="text-base platform-username">
 												JustNull
-											</div>
-											<div>
-												<img
-													alt=" "
-													id="link"
-													aria-hidden="true"
-													src="./public/icons/link.svg"
-													class="connect" />
-											</div>
-										</a>
-										<!-- <a
-											class="platform"
-											href="https://discord.gg/FpWq76bMGA"
-											rel="noreferrer noopener"
-											target="_blank">
+											</span>
 											<img
-												class="platform-icon"
-												alt=" "
+												alt=""
 												aria-hidden="true"
-												src="./public/platforms/discord.svg" />
-											<div class="text-base platform-username">
-												Discord Server
-											</div>
-											<div class="">
-												<img
-													alt=" "
-													id="link"
-													aria-hidden="true"
-													src="./public/icons/link.svg"
-													class="connect" />
-											</div>
-										</a> -->
+												src="./public/icons/link.svg"
+												class="connect"
+												width="14"
+												height="14" />
+										</a>
 									</div>
-									<!-- -->
 								</div>
-								<div class="chat-container">
-									<input
-										type="text"
-										id="message-input"
-										placeholder="Message @JustNull" />
-								</div>
+							</section>
+
+							<div class="chat-container" hidden>
+								<label for="message-input" class="visually-hidden">Message @JustNull</label>
+								<input
+									type="text"
+									id="message-input"
+									placeholder="Message @JustNull" />
 							</div>
 						</div>
 					</div>
-				</div>
-			</div>
-		</div>
-		<div class="music-playlist" id="music-playlist"></div>
+
+					<section class="music-player" aria-label="Now playing">
+						<div class="music-cover" id="music-cover" role="img" aria-label="Album cover"></div>
+						<div class="music-info">
+							<div class="music-title" id="music-title">Loading...</div>
+							<div class="music-artist" id="music-artist">-</div>
+						</div>
+						<div class="music-controls" role="group" aria-label="Music controls">
+							<i id="music-prev" class="fas fa-backward" role="button" tabindex="0" aria-label="Previous track"></i>
+							<i id="music-play" class="fas fa-play" role="button" tabindex="0" aria-label="Play"></i>
+							<i id="music-next" class="fas fa-forward" role="button" tabindex="0" aria-label="Next track"></i>
+							<i id="music-repeat-one" class="fas fa-retweet" role="button" tabindex="0" title="Repeat one" aria-label="Repeat one"></i>
+							<i id="music-playlist-toggle" class="fas fa-list" role="button" tabindex="0" title="Playlist" aria-label="Toggle playlist"></i>
+						</div>
+						<div class="music-progress">
+							<div class="music-progress-bar" id="music-progress-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+								<div class="music-progress-fill" id="music-progress-fill"></div>
+							</div>
+							<div class="music-time">
+								<span id="music-current-time">0:00</span>
+								<span id="music-duration">0:00</span>
+							</div>
+						</div>
+						<div class="music-volume">
+							<i class="fas fa-volume-down" aria-hidden="true"></i>
+							<input type="range" id="music-volume-slider" min="0" max="1" step="0.1" value="0.5" aria-label="Volume">
+							<i class="fas fa-volume-up" aria-hidden="true"></i>
+						</div>
+					</section>
+				</section>
+			</article>
+		</main>
+
+		<aside class="music-playlist" id="music-playlist" aria-label="Music playlist"></aside>
+
+		<noscript>
+			<style>
+				.music-player,
+				.music-playlist {
+					opacity: 1;
+				}
+			</style>
+		</noscript>
+
+		<script async src="./scripts/script.js"></script>
 		<script defer src="./scripts/sub.js"></script>
 		<script src="./scripts/music.js"></script>
 	</body>

@@ -1,441 +1,449 @@
-# Discord Profile Card - Project Documentation
+# Discord × Genshin Profile Card — Hướng dẫn tùy chỉnh
 
 ## Mục lục
+
 1. [Giới thiệu](#giới-thiệu)
-2. [Cấu trúc Project](#cấu-trúc-project)
-3. [Hướng dẫn cá nhân hóa](#hướng-dẫn-cá-nhân-hóa)
-   - [Thay đổi thông tin cơ bản](#1-thay-đổi-thông-tin-cơ-bản)
-   - [Thay đổi hình ảnh](#2-thay-đổi-hình-ảnh)
-   - [Thay đổi màu sắc](#3-thay-đổi-màu-sắc)
-   - [Thay đổi Badge và Role](#4-thay-đổi-badge-và-role)
-   - [Thay đổi Social Links](#5-thay-đổi-social-links)
-   - [Thay đổi About Me](#6-thay-đổi-about-me)
-4. [Các màu sắc được sử dụng](#các-màu-sắc-được-sử-dụng)
-5. [API và Tích hợp](#api-và-tích-hợp)
-6. [Cách chạy project](#cách-chạy-project)
+2. [Cấu trúc project](#cấu-trúc-project)
+3. [Thay đổi User ID](#thay-đổi-user-id)
+4. [Thông tin cá nhân](#thông-tin-cá-nhân)
+5. [Hình ảnh](#hình-ảnh)
+6. [Badges](#badges)
+7. [Roles](#roles)
+8. [Social links (Connections)](#social-links-connections)
+9. [Design tokens](#design-tokens)
+10. [Responsive breakpoints](#responsive-breakpoints)
+11. [Music player](#music-player)
+12. [Message feature (disabled)](#message-feature-disabled)
+13. [Chạy project](#chạy-project)
 
 ---
 
 ## Giới thiệu
 
-Đây là một project tạo **Discord Profile Card** theo phong cách giao diện Discord. Project cho phép hiển thị:
-- Avatar và Banner
-- Display name và Username
-- Trạng thái online/offline/idle/dnd (real-time qua Lanyard API)
-- Custom status Discord
-- Badges (HypeSquad, Nitro, Developer, v.v)
-- Roles với màu sắc khác nhau
-- Links đến các nền tảng xã hội (Steam, Discord, GitHub, TikTok, v.v)
-- Giới thiệu bản thân (About Me)
+Đây là profile card lấy cảm hứng từ giao diện Discord, phối màu theo phong cách Genshin Impact (nền tối, điểm nhấn aqua). Hầu hết nội dung profile (avatar, banner, bio, badges, roles, connections) là **HTML tĩnh**, bạn tự chỉnh sửa trong `index.html`. Chỉ một vài trường live (trạng thái Discord, display name, username, custom status) được lấy tự động qua Lanyard WebSocket.
 
 ---
 
-## Cấu trúc Project
+## Cấu trúc project
 
 ```
 card/
-├── index.html              # Cấu trúc HTML chính
+├── index.html                 Trang chính
 ├── styles/
-│   └── style.css           # Tất cả các style CSS
+│   └── style.css              Tất cả design tokens và style
 ├── scripts/
-│   ├── script.js           # Kết nối Lanyard API (WebSocket)
-│   ├── sub.js              # Copy clipboard, lazy loading
-│   └── message.js          # Gửi message qua webhook (hiện bị ẩn)
+│   ├── script.js              Kết nối Lanyard WebSocket
+│   ├── sub.js                 Copy clipboard, keyboard helpers, lazy loading
+│   └── music.js               Trình phát nhạc + playlist
 ├── public/
-│   ├── av.webp             # Avatar chính
-│   ├── av2.webp            # Avatar dự phòng
-│   ├── banner.webp         # Banner image
-│   ├── bg.webp             # Background chính
-│   ├── bg_mobile.webp      # Background mobile
-│   ├── mahiro_flex.ico     # Favicon
-│   ├── lumine_avatar_frame.webp  # Khung avatar
-│   ├── icons/              # Các icon nhỏ
-│   │   ├── poppy.png
-│   │   ├── link.svg
-│   │   └── flag-for-flag-vietnam-svgrepo-com.svg
-│   ├── badges/             # Badge icons (Discord)
-│   │   ├── hypesquad-brilliance.svg
-│   │   ├── active-developer.svg
-│   │   ├── nitro.svg
-│   │   ├── legacy-username.svg
-│   │   └── ... (nhiều badge khác)
-│   ├── status/             # Status icons
-│   │   ├── online.svg
-│   │   ├── offline.svg
-│   │   ├── idle.svg
-│   │   ├── dnd.svg
-│   │   └── streaming.svg
-│   └── platforms/          # Platform icons
-│       ├── steam.svg
-│       ├── discord.svg
-│       ├── github.svg
-│       ├── tiktok.svg
-│       └── ... (nhiều platform khác)
-└── preview.png             # Ảnh preview của project
+│   ├── av.webp                Avatar
+│   ├── aqua.gif               Khung avatar (decoration overlay)
+│   ├── banner.webp            Banner
+│   ├── bg.webp                Background desktop
+│   ├── bg_mobile.webp         Background mobile
+│   ├── mahiro_flex.ico        Favicon
+│   ├── badges/                SVG badges Discord
+│   ├── status/                SVG trạng thái (online, idle, dnd, offline, streaming)
+│   ├── platforms/             SVG icon nền tảng xã hội
+│   ├── icons/                 Icon khác (link, cờ, poppy emoji)
+│   └── musics/                File nhạc + ảnh bìa cho music player
+└── preview.png
 ```
 
 ---
 
-## Hướng dẫn cá nhân hóa
+## Thay đổi User ID
 
-### 1. Thay đổi thông tin cơ bản
+**File:** `scripts/script.js` — dòng đầu tiên
 
-**File: `index.html`**
-
-| Thông tin | Vị trí dòng | Cách thay đổi |
-|-----------|-------------|----------------|
-| Title (tab browser) | 34 | `<title>Tên của bạn</title>` |
-| Meta description | 6-7 | Thay nội dung meta |
-| Display Name | 95 | `<span class="display-name">Tên hiển thị</span>` |
-| Pronouns | 101 | `<span class="pronouns">Pronoun của bạn</span>` |
-| Username (Discord) | Được lấy từ API | Xem phần script.js |
-
-**Lưu ý:** Username Discord được lấy tự động từ Lanyard API, không cần thay đổi thủ công.
-
----
-
-### 2. Thay đổi hình ảnh
-
-**Thay đổi Avatar:**
-- File: `public/av.webp` (hoặc .png)
-- Kích thước khuyến nghị: 128x128px hoặc lớn hơn
-
-**Thay đổi Avatar Frame (Khung):**
-- File: `public/lumine_avatar_frame.webp`
-- Kích thước khuyến nghị: 170x170px
-
-**Thay đổi Banner:**
-- File: `public/banner.webp`
-- Kích thước khuyến nghị: 600x190px (tỷ lệ 3:1)
-
-**Thay đổi Background:**
-- File: `public/bg.webp` (desktop)
-- File: `public/bg_mobile.webp` (mobile)
-- Kích thước khuyến nghị: 1920x1080px
-
-**Thay đổi Favicon:**
-- File: `public/mahiro_flex.ico`
-- Hoặc thay đổi dòng 28 trong index.html
-
----
-
-### 3. Thay đổi màu sắc
-
-**File: `styles/style.css` - Dòng 36-44**
-
-```css
-:root {
-  --primary-h-top: 206deg;      /* Hue - màu trên cùng (206 = xanh lam) */
-  --primary-s-top: 41%;        /* Saturation - độ bão hòa */
-  --primary-l-top: 88%;         /* Lightness - độ sáng */
-  --primary-h-bottom: 212deg;   /* Hue - màu dưới cùng */
-  --primary-s-bottom: 58%;
-  --primary-l-bottom: 44%;
-  --text-color: black;         /* Màu chữ */
-  --box-shadow-color: rgba(0, 0, 0, 0.1); /* Màu đổ bóng */
-}
-```
-
-#### Bảng màu theo phần:
-
-| Phần tử | Biến CSS | Giá trị mặc định |
-|---------|----------|-------------------|
-| Màu chính (top) | `--primary-h-top` | 206deg |
-| Màu phụ (bottom) | `--primary-h-bottom` | 212deg |
-| Màu chữ | `--text-color` | black |
-| Màu link | `.about-section a` | #00aff4 |
-| Role màu hồng | `.rosepink` | #ecdcd4 |
-| Role màu hồng nhạt | `.softpink` | #f8bbd0 |
-| Role màu xanh lá | `.green` | #1ed760 |
-| Role màu xanh dương | `.blue` | #00aff4 |
-| Tooltip background | `:hover.tooltip::after` | #111214 |
-| Tooltip text | `:hover.tooltip::after` | #fff |
-| Copy success | `.id.clicked::after` | #23a559 |
-
-#### Cách đổi màu theo ý muốn:
-
-1. **Đổi màu chính:** Thay đổi giá trị `--primary-h-top` và `--primary-h-bottom`
-   - 0deg = Đỏ
-   - 60deg = Vàng
-   - 120deg = Xanh lá
-   - 180deg = Xanh cyan
-   - 240deg = Xanh lam
-   - 280deg = Tím
-   - 320deg = Hồng
-
-2. **Đổi màu role:** Thay đổi các class trong CSS:
-   - `.rosepink` → `#ecdcd4`
-   - `.softpink` → `#f8bbd0`
-   - `.green` → `#1ed760`
-   - `.blue` → `#00aff4`
-
----
-
-### 4. Thay đổi Badge và Role
-
-#### Badge (Huy hiệu)
-
-**File: `index.html` - Dòng 71-91**
-
-Các badge có sẵn trong thư mục `public/badges/`:
-- `hypesquad-brilliance.svg` - HypeSquad Brilliance
-- `hypesquad-bravery.svg` - HypeSquad Bravery
-- `hypesquad-balance.svg` - HypeSquad Balance
-- `nitro.svg` - Nitro Subscriber
-- `active-developer.svg` - Active Developer
-- `legacy-username.svg` - Legacy Username
-- `discord-partner.svg` - Discord Partner
-- `discord-staff.svg` - Discord Staff
-- `boost-1-month.svg` đến `boost-24-month.svg` - Nitro Boost
-- Và nhiều badge khác...
-
-**Cách thêm badge:**
-```html
-<a class="tooltip" aria-label="Tên badge">
-  <img alt=" " src="./public/badges/ten-badge.svg" />
-</a>
-```
-
-#### Role (Vai trò)
-
-**File: `index.html` - Dòng 141-160**
-
-```html
-<div class="rol [màu]">
-  <i class="fas fa-circle"></i>
-  <span>Tên role</span>
-</div>
-```
-
-Các class màu có sẵn:
-- `rosepink` - Màu hồng
-- `softpink` - Màu hồng nhạt
-- `green` - Màu xanh lá
-- `blue` - Màu xanh dương
-
-**Thêm role mới:**
-```html
-<div class="rol [màu]">
-  <i class="fas fa-circle"></i>
-  <span>Tên role mới</span>
-</div>
-```
-
-**Thêm màu role mới:**
-Thêm vào `styles/style.css`:
-```css
-.[tên-màu-mới] {
-  color: #mã-màu;
-}
-```
-
----
-
-### 5. Thay đổi Social Links
-
-**File: `index.html` - Dòng 164-260**
-
-Cấu trúc một link:
-```html
-<a class="platform" href="LINK_CỦA_BẠN" rel="noreferrer noopener" target="_blank">
-  <img class="platform-icon" alt=" " src="./public/platforms/[platform].svg" />
-  <div class="text-base platform-username">Tên hiển thị</div>
-  <div>
-    <img alt=" " id="link" src="./public/icons/link.svg" class="connect" />
-  </div>
-</a>
-```
-
-**Các platform có sẵn trong `public/platforms/`:**
-| Platform | File |
-|----------|------|
-| Discord | discord.svg |
-| Steam | steam.svg |
-| GitHub | github.svg |
-| Twitch | twitch.svg |
-| Twitter/X | twitter.svg |
-| TikTok | tiktok.svg |
-| YouTube | youtube.svg |
-| Spotify | spotify.svg |
-| Reddit | reddit.svg |
-| Facebook | facebook.svg |
-| PlayStation | playstation.svg |
-| Xbox | xbox.svg |
-| Skype | skype.svg |
-| Epic Games | epicgames.svg |
-| Battle.net | battlenet.svg |
-| Riot Games | riotgames.svg |
-
-**Thêm link mới:**
-1. Thêm file icon vào `public/platforms/`
-2. Thêm HTML theo cấu trúc trên
-
----
-
-### 6. Thay đổi About Me
-
-**File: `index.html` - Dòng 112-138**
-
-```html
-<span class="about-me">
-  Nội dung giới thiệu của bạn
-  <div class="flag">
-    <img src="./public/icons/flag-for-flag-vietnam-svgrepo-com.svg" />
-  </div>
-</span>
-```
-
-**Thay cờ quốc gia:**
-- File trong `public/icons/flag-*.svg`
-- Hoặc thay thế bằng file cờ của bạn
-
-**Thêm link trong About Me:**
-```html
-<a href="LINK" target="_blank">Tên hiển thị</a>
-```
-
----
-
-## Các màu sắc được sử dụng
-
-### Màu chính (Gradient)
-```css
-/* Desktop */
---primary-h-top: 206deg (xanh lam)
---primary-l-top: 88% → 99%
-
-/* Card body */
---primary-l-top: 94%
---primary-l-bottom: 94%
-```
-
-### Màu Role
-| Class | Mã màu | Hiển thị |
-|-------|--------|----------|
-| `.rosepink` | #ecdcd4 | Hồng đất |
-| `.softpink` | #f8bbd0 | Hồng nhạt |
-| `.green` | #1ed760 | Xanh lá (Spotify) |
-| `.blue` | #00aff4 | Xanh dương (Discord link) |
-
-### Màu hệ thống
-| Mục đích | Mã màu |
-|----------|--------|
-| Link | #00aff4 |
-| Tooltip bg | #111214 |
-| Tooltip text | #ffffff |
-| Copy success | #23a559 |
-
----
-
-## API và Tích hợp
-
-### Lanyard API (Hiển thị trạng thái Discord)
-
-**File: `scripts/script.js`**
-
-Script này kết nối WebSocket đến Lanyard API để lấy thông tin trạng thái Discord real-time.
-
-**Cấu hình:**
-```javascript
-const userID = "738748102311280681"; // Dòng 1 - Thay đổi ID Discord của bạn
-```
-
-**Cách lấy Discord ID:**
-1. Bật Developer Mode trong Discord (Settings → Advanced → Developer Mode)
-2. Click chuột phải vào username → Copy ID
-
-**Tính năng:**
-- Hiển thị trạng thái online/offline/idle/dnd
-- Hiển thị custom status (text + emoji)
-- Hiển thị streaming status
-
-### Message Webhook (Đang bị ẩn)
-
-**File: `scripts/message.js`**
-
-Cho phép người xem gửi message đến Discord webhook.
-
-**Để bật tính năng này:**
-1. Tạo webhook trong Discord Server
-2. Thay URL webhook trong `message.js` dòng 2
-3. Bỏ comment phần chat-container trong `index.html` (dòng 261-266)
-4. Thêm script vào index.html
-
-**Lưu ý bảo mật:** Không bao giờ đưa webhook URL vào code public!
-
----
-
-## Cách chạy project
-
-### Cách 1: Chạy local với Live Server
-
-1. Cài đặt VS Code
-2. Cài đặt extension "Live Server"
-3. Click chuột phải vào `index.html` → "Open with Live Server"
-
-### Cách 2: Sử dụng Python
-
-```bash
-# Python 3
-python -m http.server 8000
-```
-
-Truy cập `http://localhost:8000`
-
-### Cách 3: Deploy lên GitHub Pages
-
-1. Tạo repository mới trên GitHub
-2. Push code lên repository
-3. Settings → Pages → Chọn branch main
-4. Truy cập theo đường dẫn `{username}.github.io/{repo}`
-
----
-
-## Cấu hình thêm
-
-### Thay đổi User ID cho Lanyard
-
-**File: `scripts/script.js` - Dòng 1**
-
-```javascript
+```js
 const userID = "YOUR_DISCORD_ID";
 ```
 
-### Thay đổi Favicon
+Thay `"YOUR_DISCORD_ID"` bằng ID Discord của bạn.
 
-**File: `index.html` - Dòng 28**
+**Cách lấy Discord ID:**
+1. Mở Discord → Settings → Advanced → bật Developer Mode
+2. Click chuột phải vào username → Copy User ID
+
+> **Bắt buộc:** Bạn phải tham gia server Lanyard (https://discord.gg/lanyard) thì bot mới đọc được trạng thái của bạn.
+
+---
+
+## Thông tin cá nhân
+
+Tất cả nằm trong `index.html`, selector bên dưới:
+
+| Nội dung | Selector | Ghi chú |
+|---|---|---|
+| Title (tab trình duyệt) | `<title>` | Nằm trong `<head>` |
+| Meta description | `<meta name="description">` | OG description cùng nội dung |
+| Display name | `h1.display-name` | Hiển thị lớn, font Cormorant Garamond |
+| Username (nút copy) | `button.id.username#textToCopy` | Click để copy, Lanyard ghi đè live |
+| Pronouns | `p.pronouns` | Ví dụ: `Kasuga Towa | Tuấn Anh` |
+| About Me | `p.about-me` | Nằm trong `section.about-section` |
+| Quốc kỳ | `.flag img` | Thay file SVG trong `public/icons/` |
+| Favicon | `link[rel="icon"]` trong `<head>` | Trỏ tới `public/mahiro_flex.ico` |
+
+**Ví dụ đổi display name:**
 ```html
-<link rel="icon" href="./public/ten-file.ico" />
+<h1 class="display-name" id="display-name-heading">Tên của bạn</h1>
 ```
 
-### Thay đổi Fonts
-
-**File: `index.html` - Dòng 25-27**
+**Ví dụ đổi pronouns:**
 ```html
-<link href="https://fonts.googleapis.com/css2?family=TÊN_FONT&display=swap" rel="stylesheet" />
+<p class="pronouns">Pronoun của bạn</p>
 ```
 
-**File: `styles/style.css` - Dòng 18-21**
+**Ví dụ đổi About Me:**
+```html
+<p class="about-me">
+  Nội dung giới thiệu của bạn tại đây.
+  <span class="flag">
+    <img src="./public/icons/flag-for-flag-vietnam-svgrepo-com.svg" alt="Vietnam flag" width="22" height="16" />
+  </span>
+</p>
+```
+
+---
+
+## Hình ảnh
+
+Thay thế file trực tiếp trong thư mục `public/`:
+
+| File | Vai trò | Kích thước khuyến nghị |
+|---|---|---|
+| `public/av.webp` | Avatar chính | 128×128 px trở lên |
+| `public/aqua.gif` | Khung avatar (decoration) | 178×178 px |
+| `public/banner.webp` | Banner phía trên card | ~600×200 px |
+| `public/bg.webp` | Background desktop (blurred) | 1920×1080 px |
+| `public/bg_mobile.webp` | Background mobile | 750×1334 px |
+
+Nếu muốn đổi đường dẫn file, sửa thuộc tính `src` tương ứng trong `index.html`. Ví dụ đổi avatar:
+
+```html
+<img class="avatar-image" id="avatar-image" src="./public/av.webp" ... />
+```
+
+---
+
+## Badges
+
+Badges nằm trong `div.badges` → `div.badges-right` trong `index.html`. Mỗi badge là một `<span class="tooltip">` chứa `<img>`.
+
+**Cấu trúc một badge:**
+```html
+<span class="tooltip" tabindex="0" role="img" aria-label="Tên badge">
+  <img alt="" aria-hidden="true" src="./public/badges/ten-badge.svg" width="22" height="22" />
+</span>
+```
+
+- `aria-label` là nội dung tooltip khi hover
+- File SVG nằm trong `public/badges/`
+- Badge có sẵn: `hypesquad-brilliance.svg`, `active-developer.svg`, `nitro.svg`, `legacy-username.svg`, `discord-partner.svg`, `discord-staff.svg`, `boost-1-month.svg` ... `boost-24-month.svg`
+
+**Thêm badge mới:**
+1. Đặt file SVG vào `public/badges/`
+2. Thêm `<span class="tooltip">` vào `div.badges-right`
+
+**Xóa badge:** Xóa dòng `<span class="tooltip">` tương ứng.
+
+---
+
+## Roles
+
+Roles nằm trong `div.roles-body` trong `section.roles-section`.
+
+**Cấu trúc một role:**
+```html
+<span class="rol [class-màu]">
+  <i class="fas fa-circle" aria-hidden="true"></i>
+  <span>Tên role</span>
+</span>
+```
+
+**Class màu có sẵn:**
+
+| Class | Token CSS | Màu hiển thị |
+|---|---|---|
+| `rosepink` | `--role-rose` (`#cf48c9`) | Hồng tím |
+| `softpink` | `--role-soft` (`#c76587`) | Hồng đậm |
+| `green` | `--role-green` (`#1ed760`) | Xanh lá |
+| `blue` | `--role-blue` (`#00aff4`) | Xanh dương |
+
+**Thêm role mới:**
+```html
+<span class="rol green">
+  <i class="fas fa-circle" aria-hidden="true"></i>
+  <span>Tên role</span>
+</span>
+```
+
+**Thêm màu role mới:** Trong `styles/style.css`, khai báo class mới:
 ```css
-* {
-  font-family: "TÊN_FONT", cursive;
+.ten-mau-moi { --dot: #mã-hex; }
+.ten-mau-moi i { color: #mã-hex; }
+```
+
+---
+
+## Social links (Connections)
+
+Connections nằm trong `div.socials` bên trong `section.connections-section`. Các link chia thành 2 cột (`div.column`).
+
+**Cấu trúc một link:**
+```html
+<a class="platform" href="https://..." rel="noreferrer noopener" target="_blank">
+  <img class="platform-icon" alt="" aria-hidden="true" src="./public/platforms/ten-platform.svg" width="22" height="22" />
+  <span class="text-base platform-username">Tên hiển thị</span>
+  <img alt="" aria-hidden="true" src="./public/icons/link.svg" class="connect" width="14" height="14" />
+</a>
+```
+
+**Platform icons có sẵn trong `public/platforms/`:**
+
+| Nền tảng | File |
+|---|---|
+| Discord | `discord.svg` |
+| Steam | `steam.svg` |
+| GitHub | `github.svg` |
+| TikTok | `tiktok.svg` |
+| Twitch | `twitch.svg` |
+| Twitter/X | `twitter.svg` |
+| YouTube | `youtube.svg` |
+| Spotify | `spotify.svg` |
+| Reddit | `reddit.svg` |
+| Facebook | `facebook.svg` |
+| PlayStation | `playstation.svg` |
+| Xbox | `xbox.svg` |
+| Epic Games | `epicgames.svg` |
+| Battle.net | `battlenet.svg` |
+| Riot Games | `riotgames.svg` |
+
+**Thêm link mới:**
+1. Đặt file SVG icon vào `public/platforms/`
+2. Thêm thẻ `<a class="platform">` vào `div.column` tương ứng trong `index.html`
+3. Sửa `href`, tên hiển thị, và đường dẫn icon
+
+**Bố cục 2 cột:** Các link trong `div.socials` chia đều vào 2 `div.column`. Mỗi cột chứa một danh sách dọc. Trên mobile (`<=640px`), grid chuyển thành 1 cột.
+
+---
+
+## Design tokens
+
+Tất cả design tokens nằm trong `styles/style.css`, khai báo trong `:root`. Đây là semantic tokens — bề mặt tuỳ chỉnh chính. Một số giá trị literal (ví dụ tooltip bg `#0a0c10`, role colors) vẫn tồn tại có chủ đích.
+
+### Surface tokens (nền tối nhiều lớp)
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--surface-base` | `#0b0d10` | Nền trang (body) |
+| `--surface-card` | `#16191f` | Nền card chính |
+| `--surface-elevated` | `#1f232b` | Nền nổi lên (banner, role pill, connection tile) |
+| `--surface-overlay` | `#2a2f3a` | Nền overlay khi hover |
+| `--surface-input` | `#0f1115` | Nền input |
+| `--surface-glass` | `rgba(22, 25, 31, 0.72)` | Nền glassmorphism (playlist popup) |
+
+### Accent tokens (Genshin aqua, không phải Discord Blurple)
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--accent-50` | `#e6faf9` | Aqua rất nhạt |
+| `--accent-200` | `#9aebe6` | Aqua nhạt |
+| `--accent-300` | `#6fdcd5` | Aqua chính (hover, highlight) |
+| `--accent-400` | `#4ccac1` | Aqua ring, focus outline |
+| `--accent-500` | `#2eb0a6` | Aqua đậm |
+| `--accent-glow` | `rgba(76, 202, 193, 0.42)` | Đổ bóng phát sáng |
+| `--accent-glow-soft` | `rgba(76, 202, 193, 0.18)` | Đổ bóng nhẹ |
+
+### Text tokens
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--text-primary` | `#ecedee` | Tên, tiêu đề |
+| `--text-secondary` | `#b3b8c2` | Nội dung body |
+| `--text-muted` | `#808791` | Username, pronouns, label phụ |
+| `--text-faint` | `#5b6068` | Placeholder |
+
+### Typography
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--font-display` | `"Cormorant Garamond", serif` | Display name |
+| `--font-body` | `"Onest", system-ui, sans-serif` | Body text, username, labels |
+
+Để đổi font, thay URL Google Fonts trong `<link>` ở `<head>` và cập nhật giá trị token trong `:root`.
+
+### Spacing (base 4px)
+
+| Token | Giá trị |
+|---|---|
+| `--space-1` | 4px |
+| `--space-2` | 8px |
+| `--space-3` | 12px |
+| `--space-4` | 16px |
+| `--space-5` | 20px |
+| `--space-6` | 24px |
+| `--space-7` | 32px |
+| `--space-8` | 48px |
+
+### Border radius
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--radius-card` | 14px | Card, banner, playlist popup |
+| `--radius-soft` | 8px | Connection tiles |
+| `--radius-inner` | 6px | Tooltip, input |
+| `--radius-pill` | 999px | Badge row, role pills, status ring |
+
+### Status colors
+
+| Token | Giá trị | Trạng thái |
+|---|---|---|
+| `--status-online` | `#3ec96a` | Online |
+| `--status-idle` | `#f5a623` | Idle / AFK |
+| `--status-dnd` | `#ef4f56` | Do Not Disturb |
+| `--status-offline` | `#7a8290` | Offline |
+| `--status-streaming` | `#b08cf0` | Streaming |
+
+Màu status ring tự động đổi dựa trên tên file SVG trong `#status-image` (nhờ CSS `:has()`).
+
+### Đổi màu tổng thể
+
+Muốn chuyển từ aqua sang màu khác, thay toàn bộ nhóm `--accent-*` trong `:root`:
+```css
+:root {
+  --accent-50: #e6f0ff;
+  --accent-200: #99c2ff;
+  --accent-300: #66a3ff;
+  --accent-400: #3385ff;
+  --accent-500: #0066ff;
+  --accent-600: #0052cc;
+  --accent-glow: rgba(51, 133, 255, 0.42);
+  --accent-glow-soft: rgba(51, 133, 255, 0.18);
+  --accent-glow-faint: rgba(51, 133, 255, 0.08);
+  --border-accent: rgba(51, 133, 255, 0.55);
 }
 ```
 
 ---
 
-## Lưu ý quan trọng
+## Responsive breakpoints
 
-1. **Bảo mật:** Không đưa webhook URL, API key vào code public
-2. **Hình ảnh:** Nên sử dụng định dạng WebP để tối ưu hiệu năng
-3. **Kích thước:** Giữ kích thước hình ảnh dưới 500KB mỗi file
-4. **Mobile:** Project đã hỗ trợ responsive, background tự đổi theo device
+CSS dùng 3 breakpoint qua media query:
+
+| Breakpoint | Điều kiện | Thay đổi chính |
+|---|---|---|
+| Mobile | `max-width: 640px` | Background đổi sang `bg_mobile.webp`, card full-width, avatar 104px, social links 1 cột, banner 150px |
+| Tablet | `641px - 900px` | Card width `clamp(420px, 88vw, 560px)`, banner 180px, social links 2 cột |
+| Desktop | `> 900px` | Card max-width 600px, banner 200px, avatar 128px |
+
+Ngoài ra còn có:
+- `prefers-reduced-motion: reduce` — tắt animation và transition
+- `prefers-reduced-transparency: reduce` — bỏ backdrop-filter, dùng nền opaque
+
+---
+
+## Music player
+
+Music player nằm cuối card, trong `section.music-player`. Phát nhạc từ file local trong `public/musics/`.
+
+### Tính năng
+
+- Play / Pause
+- Previous / Next track
+- Seek (click vào thanh progress)
+- Volume slider
+- Repeat one (bấm nút retweet, hiển thị "1" khi active)
+- Playlist popup (bấm nút list, hiện panel ở góc phải dưới)
+- Album cover xoay khi đang phát (CSS animation `rotate`)
+- Tự động preload thời lượng bài hát
+
+### Cấu hình bài hát
+
+**File:** `scripts/music.js` — mảng `songsList` ở đầu file
+
+```js
+const songsList = [
+    {
+        name: "Tên bài hát",
+        artist: "Tên nghệ sĩ",
+        src: "./public/musics/bai-hat.mp3",
+        cover: "./public/musics/anh-bia.png"
+    },
+    // thêm bài khác ...
+];
+```
+
+**Thêm bài mới:**
+1. Đặt file `.mp3` vào `public/musics/`
+2. Đặt ảnh bìa (png/jpg/webp) vào `public/musics/`
+3. Thêm object vào mảng `songsList`
+
+**Xóa bài:** Xóa object tương ứng khỏi mảng.
+
+### HTML player
+
+Player controls trong `index.html` nằm trong `section.music-player`:
+- `#music-cover` — album cover (div, background-image)
+- `#music-title`, `#music-artist` — tên bài và nghệ sĩ
+- `#music-play`, `#music-prev`, `#music-next` — nút điều khiển
+- `#music-repeat-one` — nút repeat
+- `#music-playlist-toggle` — nút mở playlist
+- `#music-progress-bar`, `#music-progress-fill` — thanh tiến trình
+- `#music-volume-slider` — thanh âm lượng
+
+Playlist popup là `aside.music-playlist#music-playlist`, được render động bởi JavaScript.
+
+---
+
+## Message feature (disabled)
+
+> **CẢNH BÁO BẢO MẬT:** Tính năng message webhook hiện bị **vô hiệu hóa**. Không được đưa webhook URL vào code public. Nếu bạn muốn bật lại, hãy dùng backend proxy, không bao giờ ship webhook URL ra client-side.
+
+**File:** `scripts/message.js`
+
+Hiện tại:
+- `scripts/message.js` tồn tại nhưng **không được load** trong `index.html` (không có thẻ `<script>` nào trỏ tới nó)
+- `div.chat-container` trong `index.html` có thuộc tính `hidden`
+- File chứa placeholder URL rỗng: `const webhookURL = "https://discord.com/api/webhooks/";`
+
+Nếu bạn muốn bật tính năng này cho mục đích local:
+1. Tạo webhook trong Discord Server Settings → Integrations → Webhooks
+2. Thay URL trong `scripts/message.js`
+3. Bỏ thuộc tính `hidden` khỏi `div.chat-container`
+4. Thêm `<script src="./scripts/message.js"></script>` vào `index.html`
+5. **KHÔNG deploy lên public repository với webhook URL**
+
+---
+
+## Chạy project
+
+### VS Code Live Server
+
+1. Cài extension "Live Server" trong VS Code
+2. Click chuột phải vào `index.html` → "Open with Live Server"
+
+### Python
+
+```bash
+python -m http.server 8000
+```
+
+Mở `http://localhost:8000`
+
+### GitHub Pages
+
+1. Push code lên GitHub repository
+2. Settings → Pages → chọn branch `main`
+3. Truy cập `https://<username>.github.io/<repo>`
 
 ---
 
 ## Credits
 
-Project được viết dựa trên style của Discord Profile với:
-- Lanyard API cho trạng thái real-time
-- Font Google Fonts (Playpen Sans)
-- Font Awesome cho icons
+- Layout dựa trên [Domin-MND / profile-card (classic)](https://github.com/Domin-MND/profile-card/tree/classic)
+- Trạng thái live qua [Lanyard API](https://github.com/Phineas/lanyard) bởi [Phineas](https://github.com/Phineas)
+- Font: [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) + [Onest](https://fonts.google.com/specimen/Onest) (Google Fonts)
+- Icons: [Font Awesome 5.7.0](https://fontawesome.com/)
+- License: [MIT](./LICENSE)

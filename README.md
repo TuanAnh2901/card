@@ -1,45 +1,144 @@
-# 🌐 Discord Profile Card
-<img src="https://raw.githubusercontent.com/MiyagawaMizu/card/main/preview.png" alt="Preview of Discord-Status" width="100%" height="100%">
+# Discord × Genshin Profile Card
 
-## 📝 Features
+<img src="./preview.png" alt="Profile card preview" width="100%" />
 
-### Realtime update info from Discord
-- [x] Show Discord Status
-- [x] Show Discord Username
-- [x] Show Discord Discriminator
-- [ ] Show Discord Avatar
-- [ ] Show Discord Banner
-- [ ] Show Discord Badges
-- [ ] Show Discord Bio
-- [x] Responsive for mobile
+A static Discord-style profile card with a Genshin Impact-inspired color palette. Dark layered surfaces, aqua accents, serif display type, and a spinning music player at the bottom.
 
-### Preview
+Most profile content (avatar, banner, badges, bio, roles, connections) is **static HTML you edit by hand**. A small set of live fields (Discord status, display name, username, custom status) come from the [Lanyard API](https://github.com/Phineas/lanyard) over WebSocket.
 
-<img src="https://raw.githubusercontent.com/MiyagawaMizu/Discord-Status/main/status/online.svg" width="17"></img> - **Online**
-<br>
-<img src="https://raw.githubusercontent.com/MiyagawaMizu/Discord-Status/main//status/idle.svg" width="17"></img> - **Idle / AFK**
-<br>
-<img src="https://raw.githubusercontent.com/MiyagawaMizu/Discord-Status/main/status/dnd.svg" width="17"></img> - **Do not disturb**
-<br>
-<img src="https://raw.githubusercontent.com/MiyagawaMizu/Discord-Status/main/status/streaming.svg" width="17"></img> - **Streaming**
-<br>
-<img src="https://raw.githubusercontent.com/MiyagawaMizu/Discord-Status/main/status/offline.svg" width="17"></img> - **Offline / Insivible**
+## What's live vs. static
 
-<img src="https://github.com/MiyagawaMizu/Discord-Status/raw/main/preview.gif" alt="Preview of Discord-Status" width="100%" height="100%">
+| Field | Source |
+|---|---|
+| Discord status (online / idle / dnd / offline / streaming) | Lanyard WebSocket |
+| Display name | Lanyard WebSocket |
+| Username | Lanyard WebSocket |
+| Custom status text + emoji | Lanyard WebSocket |
+| Avatar, avatar decoration, banner | Static files in `public/` |
+| Badges | Static HTML in `index.html` |
+| About Me, pronouns, flag | Static HTML |
+| Roles + colors | Static HTML + CSS classes |
+| Social links (connections) | Static HTML |
+| Music player | Local audio files in `public/musics/` |
 
-## Stuff I used to make this
- - Source code of this website is form [Domin-MND](https://github.com/Domin-MND/profile-card/tree/classic) (I just edit it).
- - To make realtime Discord Status, I used [Landyard API](https://github.com/Phineas/lanyard) by [Phineas](https://github.com/Phineas).
- - For realtime banner update, I used [Mesavirep's Discord API](https://mesavirep.xyz/).
-  
-## ⚙️ How to use
-1. Fork this repository
-2. Edit `index.html` and `style.css` to your liking
-3. Go to your repository settings and enable GitHub Pages
-4. Change Discord User ID to your own in `script.js` (line 1)
-```js
-const userID = "<discord user id>";
+## Features
+
+- **Genshin-inspired aqua palette** with layered dark surface tokens (`--surface-base`, `--surface-card`, `--surface-elevated`)
+- **Serif display font** (Cormorant Garamond) for the display name, body font (Onest) everywhere else
+- **Live Discord status** with color-matched ring glow (uses CSS `:has()` to tint from the status SVG filename)
+- **Custom status** with Discord emoji support
+- **Badge row** with tooltips (HypeSquad, Nitro, Active Developer, Legacy Username)
+- **Role pills** with colored dot indicators
+- **Connection tiles** in a two-column grid (Steam, TikTok, GitHub, ...)
+- **Built-in music player** with play/pause, prev/next, seek, volume, repeat-one, and a slide-up playlist panel. The album cover spins while playing.
+- **Responsive layout** with three breakpoints: mobile (`<=640px`), tablet (`641-900px`), desktop
+- **Accessibility**: ARIA labels on interactive elements, keyboard activation for `role="button"` controls, `prefers-reduced-motion` and `prefers-reduced-transparency` support
+
+## Project structure
+
+```
+card/
+├── index.html                 Main page
+├── styles/
+│   └── style.css              All design tokens and styles
+├── scripts/
+│   ├── script.js              Lanyard WebSocket connection
+│   ├── sub.js                 Clipboard copy, keyboard helpers, lazy loading
+│   └── music.js               Music player logic + playlist
+├── public/
+│   ├── av.webp                Avatar image
+│   ├── aqua.gif               Avatar decoration overlay
+│   ├── banner.webp            Banner image
+│   ├── bg.webp                Desktop background
+│   ├── bg_mobile.webp         Mobile background
+│   ├── mahiro_flex.ico        Favicon
+│   ├── badges/                Discord badge SVGs
+│   ├── status/                Status indicator SVGs (online, idle, dnd, offline, streaming)
+│   ├── platforms/             Social platform SVG icons
+│   ├── icons/                 Misc icons (link arrow, flag, poppy emoji)
+│   └── musics/                Audio files + cover images for the music player
+├── preview.png                Screenshot used in this README
+├── LICENSE                    MIT License
+└── README.md
 ```
 
-> **Note**
-> This project is using [Landyard API](https://github.com/Phineas/lanyard) to get user data. So you need to join [this server](https://github.com/Phineas/lanyard), then the bot can read your status and information to display them realtime on the website.
+## Getting started
+
+### 1. Set your Discord User ID
+
+Open `scripts/script.js` and change the first line:
+
+```js
+const userID = "YOUR_DISCORD_ID";
+```
+
+To find your ID: Discord Settings → Advanced → turn on Developer Mode, then right-click your username → Copy User ID.
+
+### 2. Join the Lanyard server
+
+The Lanyard bot must be in a mutual server with you to read your presence. Join here: https://discord.gg/lanyard
+
+### 3. Edit your profile content
+
+Open `index.html` and update:
+
+- **Display name**: `<h1 class="display-name">` 
+- **Username button**: `<button class="id username" id="textToCopy">`
+- **Pronouns**: `<p class="pronouns">`
+- **About Me**: inside `<p class="about-me">`
+- **Roles**: add or remove `<span class="rol [color]">` elements
+- **Connections**: add or remove `<a class="platform">` links
+- **Badges**: add or remove `<span class="tooltip">` badge entries
+
+### 4. Swap your images
+
+Replace files in `public/`:
+
+| File | Purpose | Recommended size |
+|---|---|---|
+| `av.webp` | Avatar | 128×128 px or larger |
+| `aqua.gif` | Avatar decoration | 178×178 px |
+| `banner.webp` | Banner | ~600×200 px |
+| `bg.webp` | Desktop background | 1920×1080 px |
+| `bg_mobile.webp` | Mobile background | 750×1334 px |
+
+### 5. Customize music
+
+Edit the `songsList` array at the top of `scripts/music.js`:
+
+```js
+const songsList = [
+    {
+        name: "Song Title",
+        artist: "Artist Name",
+        src: "./public/musics/your-song.mp3",
+        cover: "./public/musics/your-cover.png"
+    },
+    // add more entries ...
+];
+```
+
+Place your `.mp3` files and cover images in `public/musics/`.
+
+### 6. Serve locally
+
+**VS Code Live Server:**
+Right-click `index.html` → "Open with Live Server"
+
+**Python:**
+```bash
+python -m http.server 8000
+```
+Then open `http://localhost:8000`
+
+**GitHub Pages:**
+Push to a repository, go to Settings → Pages, select the `main` branch, and visit `https://<username>.github.io/<repo>`.
+
+## Upstream credit
+
+- Card layout based on [Domin-MND / profile-card (classic)](https://github.com/Domin-MND/profile-card/tree/classic)
+- Live status via [Lanyard API](https://github.com/Phineas/lanyard) by [Phineas](https://github.com/Phineas)
+
+## License
+
+[MIT](./LICENSE)
