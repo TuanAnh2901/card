@@ -36,7 +36,11 @@
 	</head>
 	<body>
 		<main class="page" id="main">
+			<div class="card-stage" data-holo data-holo-c="off">
 			<article class="profile-card" aria-labelledby="display-name-heading">
+				<div class="card-media" aria-hidden="true"></div>
+				<div class="card-scrim" aria-hidden="true"></div>
+				<div class="card-rim" aria-hidden="true"></div>
 				<div class="banner" role="img" aria-label="Profile banner artwork">
 					<img
 						loading="lazy"
@@ -105,6 +109,10 @@
 				</div>
 
 				<section class="card box-color">
+					<div class="holo-foil" aria-hidden="true"></div>
+					<div class="holo-sheen" aria-hidden="true"></div>
+					<div class="holo-spot" aria-hidden="true"></div>
+					<canvas class="holo-canvas" aria-hidden="true"></canvas>
 					<header class="name-area">
 						<div class="name-box">
 							<h1 class="display-name" id="display-name-heading">JustNull</h1>
@@ -171,6 +179,7 @@
 									<div class="column">
 										<a
 											class="platform"
+											data-accent="steam"
 											href="https://steamcommunity.com/id/TunaInTheVoid/"
 											rel="noreferrer noopener"
 											target="_blank">
@@ -194,6 +203,7 @@
 										</a>
 										<a
 											class="platform"
+											data-accent="tiktok"
 											href="https://www.tiktok.com/@tuananh29105"
 											rel="noreferrer noopener"
 											target="_blank">
@@ -217,6 +227,7 @@
 									<div class="column">
 										<a
 											class="platform"
+											data-accent="github"
 											href="https://github.com/TuanAnh2901"
 											rel="noreferrer noopener"
 											target="_blank">
@@ -282,6 +293,7 @@
 					</section>
 				</section>
 			</article>
+			</div>
 		</main>
 
 		<aside class="music-playlist" id="music-playlist" aria-label="Music playlist"></aside>
@@ -292,11 +304,17 @@
 				.music-playlist {
 					opacity: 1;
 				}
+
+				.card-rim {
+					display: none;
+				}
 			</style>
 		</noscript>
 
 		<script async src="./scripts/script.js"></script>
 		<script defer src="./scripts/sub.js"></script>
 		<script src="./scripts/music.js"></script>
+		<script defer src="./scripts/holo.js"></script>
+		<script defer src="./scripts/holo-max.js"></script>
 	</body>
 </html>

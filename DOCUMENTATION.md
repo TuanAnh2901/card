@@ -34,7 +34,10 @@ card/
 ├── scripts/
 │   ├── script.js              Kết nối Lanyard WebSocket
 │   ├── sub.js                 Copy clipboard, keyboard helpers, lazy loading
-│   └── music.js               Trình phát nhạc + playlist
+│   ├── music.js               Trình phát nhạc + playlist
+│   ├── holo.js                Tilt theo chuột, spotlight, rim, highlight tile (Holo B)
+│   └── holo-max.js            Ambient canvas + tile tilt tuỳ chọn (flag Holo C)
+├── tests/                     Kiểm tra Node test-runner cho Holo + markup tĩnh
 ├── public/
 │   ├── av.webp                Avatar
 │   ├── aqua.gif               Khung avatar (decoration overlay)
@@ -262,7 +265,7 @@ Tất cả design tokens nằm trong `styles/style.css`, khai báo trong `:root`
 |---|---|---|
 | `--text-primary` | `#ecedee` | Tên, tiêu đề |
 | `--text-secondary` | `#b3b8c2` | Nội dung body |
-| `--text-muted` | `#808791` | Username, pronouns, label phụ |
+| `--text-muted` | `#9fa8b2` | Username, pronouns, label phụ |
 | `--text-faint` | `#5b6068` | Placeholder |
 
 ### Typography
@@ -326,6 +329,66 @@ Muốn chuyển từ aqua sang màu khác, thay toàn bộ nhóm `--accent-*` tr
 }
 ```
 
+### Hologram + card background tokens
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--holo-max` | `1` | Hệ số cường độ chung của hiệu ứng Holo |
+| `--holo-foil-opacity` | `calc(0.18 * var(--holo-max))` | Lớp foil conic |
+| `--holo-sheen-opacity` | `calc(0.5 * var(--holo-max))` | Lớp sheen chéo |
+| `--holo-spot-opacity` | `calc(0.75 * var(--holo-max))` | Spotlight theo chuột |
+| `--holo-tilt` | `1.7deg` | Biên độ nghiêng tối đa |
+| `--card-bg-image` | `url("../public/bg.webp")` | Ảnh nền riêng của card |
+| `--card-bg-opacity` | `0.22` | Độ hiện của ảnh nền card |
+| `--card-bg-blur` | `2px` | Blur ảnh nền card |
+| `--card-bg-scale` | `1.06` | Phóng nhẹ để tránh viền blur |
+| `--tile-accent` | `var(--accent-400)` | Viền/glow tile, override bởi `data-accent` |
+| `--tile-glow` | `rgba(76, 202, 193, 0.22)` | Spotlight nền tile |
+
+Accent riêng cho tile: `data-accent="steam"` (`#66c0f4`), `data-accent="tiktok"` (`#ff4d8d`), `data-accent="github"` (`#d7e2ea`).
+
+Đổi ảnh nền card mà không đổi ảnh nền trang: sửa `--card-bg-image`, hoặc override trên `.card-media` trong media query mobile.
+
+---
+
+## Hologram card
+
+Card dùng wrapper `.card-stage` để tách animation vào trang (`cardIn`) khỏi transform nghiêng của `.profile-card`.
+
+Thứ tự lớp từ dưới lên:
+
+1. `.card-media` — ảnh nền riêng, opacity/blur theo token.
+2. `.card-scrim` — gradient tối giữ tương phản chữ.
+3. `.banner` — ảnh banner (z-index 2).
+4. `.card` — nội dung, nền trong suốt (z-index 3).
+5. `.identity` — avatar/tên (z-index 4).
+6. `.card-rim` — viền 1px chỉ sáng quanh con trỏ (z-index 5).
+7. `.holo-foil`, `.holo-sheen`, `.holo-spot`, `.holo-canvas` — lớp additive bên trong `.card`.
+
+`scripts/holo.js` cung cấp module sâu `HoloCard.init(root) -> { destroy }`:
+
+- Nghiêng card tối đa `±1.7deg` theo vị trí trỏ, có lerp và một vòng `requestAnimationFrame`.
+- Di chuyển spotlight, sheen và viền rim bằng custom property.
+- Highlight tile theo `data-accent`, thêm ripple khi pointer-down.
+- Tự tắt khi `prefers-reduced-motion: reduce` hoặc pointer thô (touch).
+- Chỉ ghi `transform`/`opacity`; `will-change` chỉ bật khi hover.
+
+### Holo Max (tuỳ chọn, mặc định tắt)
+
+Đổi thuộc tính trên `.card-stage` trong `index.html`:
+
+```html
+<div class="card-stage" data-holo data-holo-c="max">
+```
+
+`scripts/holo-max.js` chỉ chạy khi flag là `max`; mặc định `off` nên không tạo vòng animation hay listener tile. Khi bật:
+
+- Canvas `.holo-canvas` vẽ 24 hạt bụi additive, tạm dừng khi tab ẩn.
+- Tile nghiêng nhẹ `±3deg` theo con trỏ qua `--tile-rx` / `--tile-ry`.
+- Vẫn tôn trọng reduced motion và pointer thô; CSS ẩn canvas/spot/sheen.
+
+Tắt lại bằng `data-holo-c="off"` — không cần sửa JS.
+
 ---
 
 ## Responsive breakpoints
@@ -334,13 +397,14 @@ CSS dùng 3 breakpoint qua media query:
 
 | Breakpoint | Điều kiện | Thay đổi chính |
 |---|---|---|
-| Mobile | `max-width: 640px` | Background đổi sang `bg_mobile.webp`, card full-width, avatar 104px, social links 1 cột, banner 150px |
+| Mobile | `max-width: 640px` | Background trang đổi sang `bg_mobile.webp`, card full-width, avatar 104px, social links 1 cột, banner 150px; ảnh nền card dùng `bg_mobile.webp` mờ hơn, ẩn spotlight/sheen/canvas Holo |
 | Tablet | `641px - 900px` | Card width `clamp(420px, 88vw, 560px)`, banner 180px, social links 2 cột |
 | Desktop | `> 900px` | Card max-width 600px, banner 200px, avatar 128px |
 
 Ngoài ra còn có:
-- `prefers-reduced-motion: reduce` — tắt animation và transition
-- `prefers-reduced-transparency: reduce` — bỏ backdrop-filter, dùng nền opaque
+- `prefers-reduced-motion: reduce` — tắt animation/transition, bỏ tilt, ẩn spotlight/sheen/rim/canvas, không khởi tạo module Holo
+- `prefers-reduced-transparency: reduce` — bỏ backdrop-filter, dùng nền opaque, ẩn ảnh nền card và foil
+- Pointer thô (touch) — `holo.js` và `holo-max.js` không khởi tạo; ripple/tilt chỉ dành cho chuột
 
 ---
 
@@ -437,6 +501,22 @@ Mở `http://localhost:8000`
 1. Push code lên GitHub repository
 2. Settings → Pages → chọn branch `main`
 3. Truy cập `https://<username>.github.io/<repo>`
+
+---
+
+## Testing
+
+Không có build system; test dùng Node test-runner có sẵn (Node 18+):
+
+```bash
+node --test tests/holo.test.cjs tests/holo-max.test.cjs tests/static.test.cjs
+```
+
+- `holo.test.cjs` — interface `HoloCard.init`, reduced motion/pointer thô, tilt, spotlight, tile highlight, ripple, `destroy`
+- `holo-max.test.cjs` — flag off/max, canvas sizing, particle loop, tile tilt, reduced motion
+- `static.test.cjs` — markup/layer/script/token assertions + `node --check` cho hai module Holo
+
+Kiểm tra thủ công: hover góc card, hover tile, bật `data-holo-c="max"`, mobile 390px, `prefers-reduced-motion`, và không có lỗi console.
 
 ---
 

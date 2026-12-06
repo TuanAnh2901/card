@@ -13,8 +13,11 @@ scripts/
   script.js         Lanyard WebSocket — live Discord status, display name, username, custom status
   music.js          Music player logic + songsList array
   sub.js            Clipboard copy, keyboard activation for [role="button"], lazy image loading
+  holo.js           Holo B — pointer tilt, spotlight, rim, tile highlight/ripple
+  holo-max.js       Holo C — optional canvas dust + tile tilt behind data-holo-c="max"
   message.js        Webhook messaging — DISABLED (not loaded, not wired)
 public/             All static assets (badges/, status/, platforms/, icons/, musics/, and root files)
+tests/              Node test-runner checks for Holo modules + static markup
 ```
 
 ## Script Loading Order (must not change)
@@ -23,9 +26,11 @@ public/             All static assets (badges/, status/, platforms/, icons/, mus
 <script async src="./scripts/script.js"></script>   <!-- Lanyard WS, runs ASAP -->
 <script defer src="./scripts/sub.js"></script>       <!-- UI helpers, runs after parse -->
 <script src="./scripts/music.js"></script>           <!-- Music player, runs synchronously -->
+<script defer src="./scripts/holo.js"></script>      <!-- Holo B, appended after music -->
+<script defer src="./scripts/holo-max.js"></script>  <!-- Holo C flag, appended after music -->
 ```
 
-`music.js` intentionally lacks async/defer — its `DOMContentLoaded` listener relies on elements being parsed. `message.js` is **not loaded**; never add it without a backend proxy for the webhook URL.
+`music.js` intentionally lacks async/defer — its `DOMContentLoaded` listener relies on elements being parsed. Do not reorder the first three scripts; Holo modules are appended and deferred so a Holo failure cannot block music. `message.js` is **not loaded**; never add it without a backend proxy for the webhook URL.
 
 ## Dev Commands
 
@@ -53,6 +58,14 @@ VS Code Live Server also works (configured on port **5501** in `.vscode/settings
 - Playlist popup rendered by JavaScript into `<aside id="music-playlist">`
 - Repeat-one mode tracked by `isRepeatOne` flag (not a toggle-all-repeat)
 
+## Holo Card (holo.js / holo-max.js)
+
+- `.card-stage[data-holo]` wraps `.profile-card`; tilt transform lives on `.profile-card`, `cardIn` stays on `.card-stage`
+- `holo.js` exposes `HoloCard.init(root) -> { destroy }`; it guards on `prefers-reduced-motion` and `(hover: hover) and (pointer: fine)`
+- Writes only `transform`/`opacity` + CSS custom properties in one rAF loop; never inherits tokens in the loop
+- `data-holo-c="max"` enables `holo-max.js` (canvas dust + tile tilt); default `"off"` keeps C fully dormant
+- No `backdrop-filter` for the hologram; additive foil/sheen/spot layers preserve contrast on the dark card
+
 ## message.js — DISABLED Feature
 
 `message.js` exists but is **not included** in `index.html`. The `.chat-container` div has `hidden` attribute. If reactivating:
@@ -63,7 +76,7 @@ VS Code Live Server also works (configured on port **5501** in `.vscode/settings
 ## CSS Conventions
 
 - Two-space indentation, kebab-case class names, descriptive custom properties
-- Design tokens in `:root`: `--surface-*`, `--accent-*` (aqua), `--text-*`, `--status-*`, `--space-*`, `--radius-*`
+- Design tokens in `:root`: `--surface-*`, `--accent-*` (aqua), `--text-*`, `--status-*`, `--space-*`, `--radius-*`, `--holo-*`, `--card-bg-*`
 - Status ring color is driven by CSS `:has()` matching the SVG filename in `#status-image` — **no JS**
 - Google Fonts: Cormorant Garamond (display) + Onest (body) — loaded via `<link>` in `<head>`
 - Font Awesome 5.7.0 for icons (via CDN)
@@ -86,8 +99,16 @@ Never commit webhook URLs, tokens, or secrets. Keep them in `.env` or local-only
 
 ## Testing
 
-No automated test suite. Manual verification checklist:
+Node test-runner checks (Node 18+) cover the Holo modules and static markup:
+
+```bash
+node --test tests/holo.test.cjs tests/holo-max.test.cjs tests/static.test.cjs
+```
+
+Manual verification checklist:
 - Mobile (`<=640px`), tablet (`641-900px`), desktop widths
+- Hover card corners + connection tiles; enable `data-holo-c="max"` and repeat
+- `prefers-reduced-motion` leaves card untilted and hides spotlight/canvas
 - Console output, Lanyard reconnect on disconnect, status updates, copy controls
 - External links open correctly, keyboard activation works
 - All music controls (play/pause, prev/next, seek, volume, repeat-one, playlist)

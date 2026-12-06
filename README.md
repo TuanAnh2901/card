@@ -29,7 +29,10 @@ Most profile content (avatar, banner, badges, bio, roles, connections) is **stat
 - **Custom status** with Discord emoji support
 - **Badge row** with tooltips (HypeSquad, Nitro, Active Developer, Legacy Username)
 - **Role pills** with colored dot indicators
-- **Connection tiles** in a two-column grid (Steam, TikTok, GitHub, ...)
+- **Connection tiles** in a two-column grid (Steam, TikTok, GitHub, ...) with per-network accent glow and pointer ripple
+- **Interactive hologram card** with pointer-driven tilt, a moving spotlight, a pointer-lit rim, and additive foil/sheen layers
+- **Card background image layer** (`public/bg.webp`, mobile swap) with tokenized opacity and blur under an opaque scrim
+- **Optional Holo Max mode** behind `data-holo-c="max"`: ambient canvas dust and per-tile tilt, isolated in `scripts/holo-max.js`
 - **Built-in music player** with play/pause, prev/next, seek, volume, repeat-one, and a slide-up playlist panel. The album cover spins while playing.
 - **Responsive layout** with three breakpoints: mobile (`<=640px`), tablet (`641-900px`), desktop
 - **Accessibility**: ARIA labels on interactive elements, keyboard activation for `role="button"` controls, `prefers-reduced-motion` and `prefers-reduced-transparency` support
@@ -44,7 +47,9 @@ card/
 ├── scripts/
 │   ├── script.js              Lanyard WebSocket connection
 │   ├── sub.js                 Clipboard copy, keyboard helpers, lazy loading
-│   └── music.js               Music player logic + playlist
+│   ├── music.js               Music player logic + playlist
+│   ├── holo.js                Pointer tilt, spotlight, rim, tile highlights (Holo B)
+│   └── holo-max.js            Optional ambient canvas + tile tilt (Holo C flag)
 ├── public/
 │   ├── av.webp                Avatar image
 │   ├── aqua.gif               Avatar decoration overlay
@@ -57,6 +62,7 @@ card/
 │   ├── platforms/             Social platform SVG icons
 │   ├── icons/                 Misc icons (link arrow, flag, poppy emoji)
 │   └── musics/                Audio files + cover images for the music player
+├── tests/                     Node test-runner checks for holo modules + static markup
 ├── preview.png                Screenshot used in this README
 ├── LICENSE                    MIT License
 └── README.md
