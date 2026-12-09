@@ -225,21 +225,25 @@ test("max tile tilt follows the pointer and resets on leave", () => {
   const env = createEnv({ flag: "max" });
   const controller = env.init();
   env.tile.emit("pointermove", { clientX: 200, clientY: 40 });
-  assert.equal(env.tile.style.getPropertyValue("--tile-rx"), "-3.00deg");
-  assert.equal(env.tile.style.getPropertyValue("--tile-ry"), "3.00deg");
+  assert.equal(env.tile.style.getPropertyValue("--tile-rx"), "-8.00deg");
+  assert.equal(env.tile.style.getPropertyValue("--tile-ry"), "8.00deg");
 
   env.tile.emit("pointerleave");
   assert.equal(env.tile.style.getPropertyValue("--tile-rx"), "");
   controller.destroy();
 });
 
-test("max mode skips reduced motion", () => {
+test("max mode keeps tile tilt but skips particles under reduced motion", () => {
   const env = createEnv({
     flag: "max",
     matches: { "(prefers-reduced-motion: reduce)": true },
   });
   const controller = env.init();
-  assert.equal(env.root.classList.contains("is-max"), false);
+  assert.equal(env.root.classList.contains("is-max"), true);
   assert.equal(env.frames.size, 0);
+
+  env.tile.emit("pointermove", { clientX: 160, clientY: 10 });
+  assert.equal(env.tile.style.getPropertyValue("--tile-rx"), "4.00deg");
+  assert.equal(env.tile.style.getPropertyValue("--tile-ry"), "4.80deg");
   controller.destroy();
 });

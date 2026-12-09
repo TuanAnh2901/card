@@ -96,7 +96,6 @@
   --holo-foil-opacity: calc(0.18 * var(--holo-max));
   --holo-sheen-opacity: calc(0.5 * var(--holo-max));
   --holo-spot-opacity: calc(0.75 * var(--holo-max));
-  --holo-tilt: 1.7deg;
 
   /* --- Card-local background image --- */
   --card-bg-image: url("../public/bg.webp");
@@ -218,13 +217,7 @@ p {
   position: relative;
   width: clamp(320px, 92vw, 600px);
   max-width: 600px;
-  perspective: 1100px;
-  transform-style: preserve-3d;
   animation: cardIn 600ms var(--ease-out) both;
-}
-
-.card-stage.is-holo:hover .profile-card {
-  will-change: transform;
 }
 
 .card-stage.is-holo:not(.is-active) .holo-spot,
@@ -242,8 +235,6 @@ p {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
-  transform-style: preserve-3d;
 }
 
 .card-media,
@@ -330,6 +321,28 @@ p {
   object-position: center;
   border-top-left-radius: var(--radius-card);
   border-top-right-radius: var(--radius-card);
+}
+
+.banner-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: var(--radius-card);
+}
+
+.banner.is-banner-holo > img {
+  visibility: hidden;
+}
+
+.banner.is-banner-holo > .banner-canvas {
+  visibility: visible;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
 }
 
 .banner-shade {
@@ -921,7 +934,18 @@ a.tooltip:hover::before,
   align-items: center;
   gap: var(--space-3);
   padding: 10px var(--space-3);
-  background: var(--surface-elevated);
+  background-color: var(--surface-elevated);
+  background-image: linear-gradient(
+    115deg,
+    transparent 5%,
+    var(--tile-wash) 38%,
+    transparent 72%
+  );
+  background-size: 240% 100%;
+  background-position: 0% 50%;
+  background-repeat: no-repeat;
+  animation: tileWash 6s ease-in-out infinite alternate;
+  animation-delay: var(--tile-phase, 0s);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-soft);
   text-decoration: none;
@@ -933,7 +957,7 @@ a.tooltip:hover::before,
   min-width: 0;
   overflow: hidden;
   isolation: isolate;
-  transform: rotateX(var(--tile-rx, 0deg)) rotateY(var(--tile-ry, 0deg));
+  transform: perspective(700px) rotateX(var(--tile-rx, 0deg)) rotateY(var(--tile-ry, 0deg));
 }
 
 .platform::before,
@@ -949,21 +973,41 @@ a.tooltip:hover::before,
 
 .platform::before {
   z-index: 0;
-  background: radial-gradient(
-    150px circle at var(--lx, 50%) var(--ly, 50%),
-    var(--tile-glow),
-    transparent 70%
-  );
+  opacity: 0.68;
+  background:
+    radial-gradient(
+      150px circle at var(--lx, 50%) var(--ly, 50%),
+      var(--tile-glow),
+      transparent 70%
+    ),
+    linear-gradient(
+      110deg,
+      transparent 42%,
+      var(--tile-sheen) 47%,
+      var(--tile-glow) 50%,
+      var(--tile-sheen) 53%,
+      transparent 58%
+    );
+  background-size: 100% 100%, 300% 100%;
+  background-position: center, 170% 50%;
+  animation: tileSheen 7s linear infinite;
+  animation-delay: var(--tile-phase, 0s);
 }
 
 .platform::after {
   z-index: 2;
   padding: 1px;
-  background: radial-gradient(
-    180px circle at var(--lx, 50%) var(--ly, 50%),
-    var(--tile-accent),
-    transparent 62%
+  opacity: 0.5;
+  background: conic-gradient(
+    from var(--tile-angle, 0deg),
+    transparent 0deg 30deg,
+    var(--tile-accent) 55deg,
+    transparent 80deg 300deg,
+    var(--tile-accent) 325deg,
+    transparent 350deg
   );
+  animation: tileBorderSpin 9s linear infinite;
+  animation-delay: var(--tile-phase, 0s);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -977,16 +1021,25 @@ a.tooltip:hover::before,
 .platform[data-accent="steam"] {
   --tile-accent: #66c0f4;
   --tile-glow: rgba(102, 192, 244, 0.22);
+  --tile-sheen: rgba(102, 192, 244, 0.34);
+  --tile-wash: rgba(102, 192, 244, 0.13);
+  --tile-phase: -0.4s;
 }
 
 .platform[data-accent="tiktok"] {
   --tile-accent: #ff4d8d;
   --tile-glow: rgba(255, 77, 141, 0.22);
+  --tile-sheen: rgba(255, 77, 141, 0.34);
+  --tile-wash: rgba(255, 77, 141, 0.14);
+  --tile-phase: -2.7s;
 }
 
 .platform[data-accent="github"] {
   --tile-accent: #d7e2ea;
   --tile-glow: rgba(215, 226, 234, 0.2);
+  --tile-sheen: rgba(215, 226, 234, 0.28);
+  --tile-wash: rgba(215, 226, 234, 0.1);
+  --tile-phase: -5.2s;
 }
 
 .platform:hover::before,
@@ -1003,9 +1056,9 @@ a.tooltip:hover::before,
 
 .platform:hover,
 .platform:focus-visible {
-  background: var(--surface-overlay);
+  background-color: var(--surface-overlay);
   border-color: var(--tile-accent);
-  transform: translateY(-1px) rotateX(var(--tile-rx, 0deg)) rotateY(var(--tile-ry, 0deg));
+  transform: translateY(-1px) perspective(700px) rotateX(var(--tile-rx, 0deg)) rotateY(var(--tile-ry, 0deg)) scale3d(1.015, 1.015, 1.015);
 }
 
 .platform:focus-visible {
@@ -1014,7 +1067,7 @@ a.tooltip:hover::before,
 }
 
 .platform:active {
-  transform: translateY(-1px) rotateX(var(--tile-rx, 0deg)) rotateY(var(--tile-ry, 0deg)) scale(0.985);
+  transform: translateY(-1px) perspective(700px) rotateX(var(--tile-rx, 0deg)) rotateY(var(--tile-ry, 0deg)) scale3d(0.985, 0.985, 0.985);
 }
 
 .platform-icon {
@@ -1075,6 +1128,36 @@ a.tooltip:hover::before,
   pointer-events: none;
   transform: scale(0);
   animation: tileRipple 520ms var(--ease-out) forwards;
+}
+
+@property --tile-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes tileWash {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes tileBorderSpin {
+  to {
+    --tile-angle: 360deg;
+  }
+}
+
+@keyframes tileSheen {
+  from {
+    background-position: center, 170% 50%;
+  }
+  to {
+    background-position: center, -170% 50%;
+  }
 }
 
 @keyframes tileRipple {
@@ -1719,9 +1802,7 @@ button:focus:not(:focus-visible) {
     animation: none;
   }
 
-  .profile-card {
-    transform: none !important;
-  }
+  /* Interactive Connection-tile tilt stays available; continuous/autoplay motion is reduced above. */
 
   .holo-sheen,
   .holo-spot,

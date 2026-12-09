@@ -3,7 +3,7 @@
 
   const ROOT_SELECTOR = "[data-holo]";
   const PARTICLE_COUNT = 24;
-  const MAX_TILE_TILT = 3;
+  const MAX_TILE_TILT = 8;
 
   function init(root = document.querySelector(ROOT_SELECTOR)) {
     if (!root || root.dataset.holoC !== "max" || root.classList.contains("is-max")) {
@@ -17,9 +17,12 @@
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-    if (motionQuery.matches || !pointerQuery.matches) {
+    // Tile tilt is pointer-driven, not autoplay. Keep it available under reduced
+    // motion; only the continuous particle canvas is skipped.
+    if (!pointerQuery.matches) {
       return { destroy() {} };
     }
+    let reduceMotion = motionQuery.matches;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return { destroy() {} };
@@ -92,7 +95,7 @@
     }
 
     function start() {
-      if (running || destroyed) return;
+      if (reduceMotion || running || destroyed) return;
       running = true;
       lastTime = 0;
       frameId = window.requestAnimationFrame(paint);
@@ -152,7 +155,12 @@
     }
 
     function onMotionChange(event) {
-      if (event.matches) destroy();
+      reduceMotion = event.matches;
+      if (reduceMotion) {
+        stop();
+      } else {
+        start();
+      }
     }
 
     resize();

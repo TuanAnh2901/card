@@ -21,17 +21,20 @@ test("markup exposes the card stage, holo layers, and tile accents", () => {
   assert.match(HTML, /data-accent="steam"/);
   assert.match(HTML, /data-accent="tiktok"/);
   assert.match(HTML, /data-accent="github"/);
-  assert.match(HTML, /data-holo-c="off"/);
+  assert.match(HTML, /data-holo-c="(off|max)"/);
   assert.match(HTML, /class="holo-canvas"/);
-  assert.match(HTML, /<script defer src="\.\/scripts\/holo\.js"><\/script>/);
-  assert.match(HTML, /<script defer src="\.\/scripts\/holo-max\.js"><\/script>/);
+  assert.match(HTML, /<script defer src="\.\/scripts\/holo\.js\?v=\d+"><\/script>/);
+  assert.match(HTML, /<script defer src="\.\/scripts\/banner-holo\.js"><\/script>/);
+  assert.match(HTML, /<script defer src="\.\/scripts\/holo-max\.js\?v=\d+"><\/script>/);
 });
 
 test("css defines the holo tokens, layers, tile fx, and safety overrides", () => {
   assert.match(CSS, /--holo-max:\s*1/);
-  assert.match(CSS, /--holo-tilt:\s*1\.7deg/);
   assert.match(CSS, /--card-bg-image:\s*url\("\.\.\/public\/bg\.webp"\)/);
   assert.match(CSS, /\.card-stage\s*\{/);
+  assert.doesNotMatch(CSS, /\.card-stage\s*\{[^}]*perspective/s);
+  assert.doesNotMatch(CSS, /\.profile-card\s*\{[^}]*transform\s*:/s);
+  assert.match(CSS, /\.platform\s*\{[^}]*transform:\s*perspective\(700px\)/s);
   assert.match(CSS, /\.card-media\s*\{/);
   assert.match(CSS, /\.card-scrim\s*\{/);
   assert.match(CSS, /\.card-rim\s*\{/);
@@ -40,9 +43,20 @@ test("css defines the holo tokens, layers, tile fx, and safety overrides", () =>
   assert.match(CSS, /\.holo-spot\s*\{/);
   assert.match(CSS, /\.tile-ripple\s*\{/);
   assert.match(CSS, /\.holo-canvas\s*\{/);
+  assert.match(CSS, /\.banner-canvas\s*\{/);
+  assert.match(CSS, /\.banner\.is-banner-holo\s*>\s*img\s*\{/);
   assert.match(CSS, /data-holo-c="max"/);
   assert.match(CSS, /--tile-rx/);
+  assert.match(CSS, /--tile-sheen/);
+  assert.match(CSS, /--tile-wash/);
   assert.match(CSS, /@keyframes tileRipple/);
+  assert.match(CSS, /@keyframes tileSheen/);
+  assert.match(CSS, /@keyframes tileWash/);
+  assert.match(CSS, /@keyframes tileBorderSpin/);
+  assert.match(CSS, /@property --tile-angle/);
+  assert.match(CSS, /animation:\s*tileWash/);
+  assert.match(CSS, /animation:\s*tileSheen/);
+  assert.match(CSS, /animation:\s*tileBorderSpin/);
   assert.match(CSS, /\.platform\[data-accent="steam"\]/);
   assert.match(CSS, /prefers-reduced-motion:\s*reduce/);
   assert.match(CSS, /prefers-reduced-transparency:\s*reduce/);
@@ -60,6 +74,14 @@ test("holo.js passes node syntax checking", () => {
 test("holo-max.js passes node syntax checking", () => {
   assert.doesNotThrow(() => {
     execFileSync(process.execPath, ["--check", path.join(ROOT, "scripts", "holo-max.js")], {
+      stdio: "pipe",
+    });
+  });
+});
+
+test("banner-holo.js passes node syntax checking", () => {
+  assert.doesNotThrow(() => {
+    execFileSync(process.execPath, ["--check", path.join(ROOT, "scripts", "banner-holo.js")], {
       stdio: "pipe",
     });
   });

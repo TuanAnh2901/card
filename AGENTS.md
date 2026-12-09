@@ -13,7 +13,7 @@ scripts/
   script.js         Lanyard WebSocket — live Discord status, display name, username, custom status
   music.js          Music player logic + songsList array
   sub.js            Clipboard copy, keyboard activation for [role="button"], lazy image loading
-  holo.js           Holo B — pointer tilt, spotlight, rim, tile highlight/ripple
+  holo.js           Holo B — pointer spotlight, rim, tile highlight/ripple
   holo-max.js       Holo C — optional canvas dust + tile tilt behind data-holo-c="max"
   message.js        Webhook messaging — DISABLED (not loaded, not wired)
 public/             All static assets (badges/, status/, platforms/, icons/, musics/, and root files)
@@ -60,8 +60,8 @@ VS Code Live Server also works (configured on port **5501** in `.vscode/settings
 
 ## Holo Card (holo.js / holo-max.js)
 
-- `.card-stage[data-holo]` wraps `.profile-card`; tilt transform lives on `.profile-card`, `cardIn` stays on `.card-stage`
-- `holo.js` exposes `HoloCard.init(root) -> { destroy }`; it guards on `prefers-reduced-motion` and `(hover: hover) and (pointer: fine)`
+- `.card-stage[data-holo]` wraps `.profile-card`; the profile card stays flat, while each Connection tile tilts locally via `holo-max.js`; `cardIn` stays on `.card-stage`
+- `holo.js` exposes `HoloCard.init(root) -> { destroy }`; it guards on `(hover: hover) and (pointer: fine)` and only drives pointer lights/highlights, never the card transform
 - Writes only `transform`/`opacity` + CSS custom properties in one rAF loop; never inherits tokens in the loop
 - `data-holo-c="max"` enables `holo-max.js` (canvas dust + tile tilt); default `"off"` keeps C fully dormant
 - No `backdrop-filter` for the hologram; additive foil/sheen/spot layers preserve contrast on the dark card
@@ -108,7 +108,7 @@ node --test tests/holo.test.cjs tests/holo-max.test.cjs tests/static.test.cjs
 Manual verification checklist:
 - Mobile (`<=640px`), tablet (`641-900px`), desktop widths
 - Hover card corners + connection tiles; enable `data-holo-c="max"` and repeat
-- `prefers-reduced-motion` leaves card untilted and hides spotlight/canvas
+- `prefers-reduced-motion` leaves the profile card flat, hides continuous spotlight/canvas, and keeps Connection tile tilt pointer-driven
 - Console output, Lanyard reconnect on disconnect, status updates, copy controls
 - External links open correctly, keyboard activation works
 - All music controls (play/pause, prev/next, seek, volume, repeat-one, playlist)

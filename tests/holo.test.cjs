@@ -31,6 +31,7 @@ class FakeClassList {
 class FakeStyle {
   constructor() {
     this.values = new Map();
+    this.transform = "";
   }
   setProperty(name, value) {
     this.values.set(name, String(value));
@@ -133,9 +134,6 @@ function createEnv(options = {}) {
       addEventListener: (type, handler) => listeners.set(type, handler),
       removeEventListener: (type) => listeners.delete(type),
     },
-    getComputedStyle: () => ({
-      getPropertyValue: (name) => (name === "--holo-tilt" ? "1.7deg" : ""),
-    }),
     matchMedia: (query) => ({
       matches: options.matches && query in options.matches
         ? Boolean(options.matches[query])
@@ -198,12 +196,23 @@ test("missing layers return a no-op controller without throwing", () => {
   controller.destroy();
 });
 
-test("reduced motion never initializes the pointer engine", () => {
+test("reduced motion keeps pointer lights without tilting the card", () => {
   const env = createEnv({
     matches: { "(prefers-reduced-motion: reduce)": true },
   });
   const controller = env.init();
-  assert.equal(env.root.classList.contains("is-holo"), false);
+  assert.equal(env.root.classList.contains("is-holo"), true);
+
+  env.root.emit("pointerenter", { clientX: 700, clientY: 850 });
+  env.root.emit("pointermove", {
+    clientX: 700,
+    clientY: 850,
+    target: env.card,
+  });
+  env.flush(60);
+  assert.equal(env.card.style.transform, "");
+  assert.notEqual(env.spot.style.getPropertyValue("--spot-x"), "");
+  assert.notEqual(env.rim.style.getPropertyValue("--rim-x"), "");
   controller.destroy();
 });
 
@@ -216,7 +225,7 @@ test("coarse pointer never initializes the pointer engine", () => {
   controller.destroy();
 });
 
-test("pointer movement tilts the card and moves the spotlight", () => {
+test("pointer movement moves the spotlight without tilting the card", () => {
   const env = createEnv();
   const controller = env.init();
   env.root.emit("pointerenter", { clientX: 700, clientY: 850 });
@@ -227,8 +236,7 @@ test("pointer movement tilts the card and moves the spotlight", () => {
   });
   env.flush(60);
 
-  assert.match(env.card.style.transform, /rotateX\(/);
-  assert.match(env.card.style.transform, /rotateY\(/);
+  assert.equal(env.card.style.transform, "");
   assert.notEqual(env.spot.style.getPropertyValue("--spot-x"), "");
   assert.notEqual(env.spot.style.getPropertyValue("--spot-y"), "");
   assert.notEqual(env.sheen.style.getPropertyValue("--sheen-x"), "");

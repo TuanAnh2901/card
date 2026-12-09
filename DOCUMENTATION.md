@@ -337,7 +337,6 @@ Muốn chuyển từ aqua sang màu khác, thay toàn bộ nhóm `--accent-*` tr
 | `--holo-foil-opacity` | `calc(0.18 * var(--holo-max))` | Lớp foil conic |
 | `--holo-sheen-opacity` | `calc(0.5 * var(--holo-max))` | Lớp sheen chéo |
 | `--holo-spot-opacity` | `calc(0.75 * var(--holo-max))` | Spotlight theo chuột |
-| `--holo-tilt` | `1.7deg` | Biên độ nghiêng tối đa |
 | `--card-bg-image` | `url("../public/bg.webp")` | Ảnh nền riêng của card |
 | `--card-bg-opacity` | `0.22` | Độ hiện của ảnh nền card |
 | `--card-bg-blur` | `2px` | Blur ảnh nền card |
@@ -353,7 +352,7 @@ Accent riêng cho tile: `data-accent="steam"` (`#66c0f4`), `data-accent="tiktok"
 
 ## Hologram card
 
-Card dùng wrapper `.card-stage` để tách animation vào trang (`cardIn`) khỏi transform nghiêng của `.profile-card`.
+Card dùng wrapper `.card-stage` để giữ animation `cardIn`; `.profile-card` không nghiêng. Chỉ các tile Connection nghiêng cục bộ theo con trỏ.
 
 Thứ tự lớp từ dưới lên:
 
@@ -384,7 +383,7 @@ Thứ tự lớp từ dưới lên:
 `scripts/holo-max.js` chỉ chạy khi flag là `max`; mặc định `off` nên không tạo vòng animation hay listener tile. Khi bật:
 
 - Canvas `.holo-canvas` vẽ 24 hạt bụi additive, tạm dừng khi tab ẩn.
-- Tile nghiêng nhẹ `±3deg` theo con trỏ qua `--tile-rx` / `--tile-ry`.
+- Tile Connection nghiêng nhẹ `±8deg` theo con trỏ qua `--tile-rx` / `--tile-ry`; card profile đứng yên.
 - Vẫn tôn trọng reduced motion và pointer thô; CSS ẩn canvas/spot/sheen.
 
 Tắt lại bằng `data-holo-c="off"` — không cần sửa JS.
@@ -402,7 +401,7 @@ CSS dùng 3 breakpoint qua media query:
 | Desktop | `> 900px` | Card max-width 600px, banner 200px, avatar 128px |
 
 Ngoài ra còn có:
-- `prefers-reduced-motion: reduce` — tắt animation/transition, bỏ tilt, ẩn spotlight/sheen/rim/canvas, không khởi tạo module Holo
+- `prefers-reduced-motion: reduce` — tắt animation/transition, giữ card profile phẳng, ẩn spotlight/sheen/rim/canvas; tilt tile Connection vẫn theo con trỏ
 - `prefers-reduced-transparency: reduce` — bỏ backdrop-filter, dùng nền opaque, ẩn ảnh nền card và foil
 - Pointer thô (touch) — `holo.js` và `holo-max.js` không khởi tạo; ripple/tilt chỉ dành cho chuột
 
@@ -512,7 +511,7 @@ Không có build system; test dùng Node test-runner có sẵn (Node 18+):
 node --test tests/holo.test.cjs tests/holo-max.test.cjs tests/static.test.cjs
 ```
 
-- `holo.test.cjs` — interface `HoloCard.init`, reduced motion/pointer thô, tilt, spotlight, tile highlight, ripple, `destroy`
+- `holo.test.cjs` — interface `HoloCard.init`, reduced motion/pointer thô, spotlight, tile highlight, ripple, `destroy`
 - `holo-max.test.cjs` — flag off/max, canvas sizing, particle loop, tile tilt, reduced motion
 - `static.test.cjs` — markup/layer/script/token assertions + `node --check` cho hai module Holo
 
