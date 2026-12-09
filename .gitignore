@@ -2,3 +2,6 @@
 .well-known/
 scripts/status-change.js
 .env
+# Local index2 React prototype; archived in ref/index2-reference.zip
+/index2.html
+/index2.jsx
